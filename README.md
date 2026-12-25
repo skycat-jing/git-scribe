@@ -1,19 +1,74 @@
 # git-scribe
 
-> Automated release notes and semantic changelog generator for open source maintainers.
+Turn Conventional Commits into grouped release notes and a CHANGELOG.md section.
+Standard library only, Python 3.9+.
 
-git-scribe analyzes commit history and PR metadata using Conventional Commits to automatically format polished release notes and update CHANGELOG.md.
+## What it does
 
-## Key Features
-- Conventional Commit Parser: Automatically categorizes feat, fix, perf, and breaking changes.
-- Automated CHANGELOG: Updates CHANGELOG.md and creates GitHub release drafts with a single command.
-- Zero Configuration: Works out of the box with standard Git repositories.
+- Reads commit messages with `git log` and keeps the Conventional Commits
+  (`feat:`, `fix(scope):`, `feat!:`, `BREAKING CHANGE:` in the body).
+- Groups them under Features, Bug Fixes, Performance, Refactoring, Documentation,
+  Tests, Build, CI, Chores, Reverts, with a Breaking Changes section first.
+- Prints a Markdown section for the given version, or inserts it at the top of an
+  existing CHANGELOG.md (below the `# Changelog` title).
 
-## Quick Start
-```bash
-pip install git-scribe
-git-scribe release --version 1.0.0
+## Install
+
+```console
+$ pip install .
 ```
 
+or run it from the source tree:
+
+```console
+$ PYTHONPATH=src python3 -m git_scribe --help
+```
+
+## Usage
+
+```console
+$ git-scribe release --tag v1.0.0
+$ git-scribe release --tag v1.0.0 --range v0.9.0..HEAD --write CHANGELOG.md
+$ git-scribe release --repo ./my-project --tag v1.0.0 --date 2026-01-01
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--repo PATH` | Git repository path (default `.`). |
+| `--range REV` | Revision range passed to `git log` (default `HEAD`, whole history). |
+| `--tag VERSION` | Version label for the section, e.g. `v1.0.0` (required). |
+| `--date YYYY-MM-DD` | Release date; defaults to today. |
+| `--write FILE` | Insert the section into this CHANGELOG.md instead of printing it. |
+
+Exit code is 0 on success, 2 when `git log` fails (for example, not a repository).
+
+## Example output
+
+```markdown
+## [v1.0.0] - 2026-01-01
+
+### Breaking Changes
+
+- **api:** drop old endpoint
+
+### Features
+
+- add login
+
+### Bug Fixes
+
+- **cli:** handle empty input
+```
+
+## Tests
+
+```console
+$ PYTHONPATH=src python3 -m unittest discover -s tests
+```
+
+14 tests cover commit parsing, grouping, changelog insertion and the CLI
+(including a temporary git repository).
+
 ## License
-MIT License
+
+MIT
